@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Construction Workers System</title>
+  </head>
+  <body>
+    <h1>Construction Workers System</h1>
+
+    <h2>Add Worker</h2>
+
+    <input id="name" placeholder="Name" /><br /><br />
+    <input id="role" placeholder="Role" /><br /><br />
+    <input id="site" placeholder="Site" /><br /><br />
+    <input id="experience" type="number" placeholder="Experience" /><br /><br />
+    <input id="status" placeholder="Status" /><br /><br />
+
+    <button onclick="addWorker()">Add Worker</button>
+
+    <hr />
+
+    <h2>Workers</h2>
+    <div id="workers"></div>
+
+    <script>
+      async function fetchWorkers() {
+        const res = await fetch('/workers');
+        const data = await res.json();
+
+        const container = document.getElementById('workers');
+        container.innerHTML = '';
+
+        data.forEach((w) => {
+          container.innerHTML += `
+          <p>
+            ${w.name} - ${w.role} - ${w.site} - ${w.experience} yrs - ${w.status}
+            <button onclick="deleteWorker(${w.id})">Delete</button>
+          </p>
+        `;
+        });
+      }
+
+      async function addWorker() {
+        const name = document.getElementById('name').value;
+        const role = document.getElementById('role').value;
+        const site = document.getElementById('site').value;
+        const experience = document.getElementById('experience').value;
+        const status = document.getElementById('status').value;
+
+        const res = await fetch('/workers', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            name,
+            role,
+            site,
+            experience,
+            status,
+          }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          alert(data.message);
+        } else {
+          alert('Worker added!');
+          fetchWorkers();
+        }
+      }
+
+      async function deleteWorker(id) {
+        await fetch('/workers/' + id, { method: 'DELETE' });
+        fetchWorkers();
+      }
+
+      fetchWorkers();
+    </script>
+  </body>
+</html>
